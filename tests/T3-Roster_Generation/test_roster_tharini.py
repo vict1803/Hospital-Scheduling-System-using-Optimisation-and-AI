@@ -8,7 +8,7 @@ pages once they are built. Each test assumes a fresh, empty test database.
 
 Setup:  pip install pytest-playwright  and then  playwright install
 Run:    APP_URL=http://localhost:8000 APP_ADMIN_USER=.. APP_ADMIN_PASS=.. \
-        APP_STAFF_USER=.. APP_STAFF_PASS=.. pytest tests/test_roster_tharini.py -v
+        APP_STAFF_USER=.. APP_STAFF_PASS=.. pytest tests/T3-Roster_Generation/test_roster_tharini.py -v
 """
 import os
 import re
