@@ -3,7 +3,7 @@ import pandas as pd
 HOLDOUT_FRACTION = 0.2  # final 20% used for the baseline comparison
 
 def seasonal_naive(series: pd.Series, unit: str) -> pd.Series:
-    """ED: same hour 168h earlier. ICU: same weekday 7 days earlier."""
+    """Simple baseline forecast. ED: same hour 168h earlier. ICU: same weekday 7 days earlier."""
     lag = 168 if unit == "ED" else 7
     return series.shift(lag)
 
