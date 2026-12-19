@@ -2,10 +2,9 @@
 from fractions import Fraction
 from math import ceil
 
-# ---- Rules (report) ----
 ED_SPLIT = {"red": (Fraction(1, 10), 5), "yellow": (Fraction(4, 10), 10), "green": (Fraction(5, 10), 25)}  # (share, patients per doctor)
 ICU_PATIENTS_PER_DOCTOR = 4
-# ---- TBC: agree with the team ----
+
 MIN_DOCTORS_AT_ZERO_DEMAND = 1
 
 def ed_doctors(arrivals_per_hour) -> int:
