@@ -4,7 +4,7 @@ generator.py: HOW a roster is built. This is the main file to explain.
 Work in progress. Requirements: R05 (weekly), R06 (monthly), R07 (rotation per role),
 R21 (hours limit, via constraints.py), R22 (time limit).
 Tool: Google OR-Tools CP-SAT (as in the report).
-Done: roster_days()
+Done: roster_days(), quick_feasibility_check()
 """
 from datetime import timedelta
 
@@ -40,15 +40,39 @@ def roster_days(start_date, rotation_length):
 def quick_feasibility_check(inp: RosterInput):
     """Catch obvious impossible cases fast, with a clear message.
 
+    Returns None if the roster MIGHT be possible (the solver then decides),
+    or a message saying which rule makes it impossible.
+
     Tests: T3-10, T3-20, T3-48
     """
-    # Step 1: people per day:  needed = coverage x 3 shifts
-    #         if len(staff) < needed  -> "coverage: X needed, only Y staff"            (T3-10, T3-20)
-    # Step 2: hours per week:  needed = sum over shifts of (coverage x hours) x 7
-    #         available = len(staff) x weekly_hours_limit
-    #         if available < needed  -> "weekly hours: X h needed, only Y h"          (T3-48)
-    #         (NEVER break the limit to force a roster, R21)
-    raise NotImplementedError
+    shifts_per_day = len(inp.shifts)                          # 3 (Pagi, Petang, Malam)
+    people_needed = inp.coverage * shifts_per_day             # e.g. 2 x 3 = 6 people a day
+
+    # Step 1: enough PEOPLE on every day?                                     (T3-10, T3-20)
+    #         (each person works at most 1 shift a day, and people on leave can't work)
+    for day in inp.days:
+        on_leave = sum(1 for person in inp.staff if (person, day) in inp.leave)
+        available = len(inp.staff) - on_leave
+        if available < people_needed:
+            return (f"Not enough staff for coverage on {day}: "
+                    f"{people_needed} needed, only {available} available.")
+
+    # Step 2: enough HOURS in every week?                                    (T3-48)
+    #         needed per day = coverage x hours of each shift, e.g. 2x7 + 2x7 + 2x11 = 50 h
+    hours_needed_per_day = sum(inp.coverage * hours for hours in inp.shifts.values())
+    hours_available_per_week = len(inp.staff) * inp.weekly_hours_limit    # e.g. 7 x 42 = 294 h
+
+    for start in range(0, len(inp.days), 7):                  # week 1 = days 1-7, week 2 = days 8-14 ...
+        week = inp.days[start:start + 7]
+        hours_needed = hours_needed_per_day * len(week)       # e.g. 50 x 7 = 350 h
+        if hours_available_per_week < hours_needed:
+            return (f"Weekly hours limit makes this roster impossible: "
+                    f"{hours_needed} h needed in the week from {week[0]}, "
+                    f"only {hours_available_per_week} h available "
+                    f"({len(inp.staff)} staff x {inp.weekly_hours_limit} h).")
+            # NEVER break the limit to force a roster (R21)
+
+    return None                                               # no obvious problem found
 
 
 # =============================================================== R05, R06, R21, R22: build it
