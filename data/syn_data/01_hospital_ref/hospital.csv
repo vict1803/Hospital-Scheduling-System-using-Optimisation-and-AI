@@ -1,0 +1,2 @@
+hospital_id,hospital_name,hospital_type,hospital_tier,state,total_beds,operational_beds,hospital_status
+H001,Hospital Selangor,Government,Specialist Hospital,Kuala Lumpur,600,550,Active

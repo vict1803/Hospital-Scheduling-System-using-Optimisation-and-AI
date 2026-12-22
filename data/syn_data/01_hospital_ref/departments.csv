@@ -1,0 +1,3 @@
+department_id, hospital_id, department_name, department_type,operating_hours, critically, has_emergency_services
+D001,H001,Emergency Department, Emergency, 24 hours,High,Yes
+D001, H001, Intensive Care Unit, Clinical, 24 hours, High, No
