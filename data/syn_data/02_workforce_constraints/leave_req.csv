@@ -1,0 +1,14 @@
+leave_id,staff_id,leave_type,start_date,end_date,approval_status
+L001,ST001,Medical Leave,2027-01-06,2027-01-07,Approved
+L002,ST023,Emergency Leave,2027-01-06,2027-01-06,Pending
+L003,ST010,Annual Leave,2027-01-12,2027-01-14,Approved
+L004,ST037,Annual Leave,2027-01-12,2027-01-13,Approved
+L005,ST028,Emergency Leave,2027-01-13,2027-01-13,Approved
+L006,ST032,Annual Leave,2027-01-14,2027-01-14,Approved
+L007,ST033,Emergency Leave,2027-01-14,2027-01-16,Approved
+L008,ST022,Annual Leave,2027-01-16,2027-01-17,Approved
+L009,ST007,Emergency Leave,2027-01-25,2027-01-26,Approved
+L010,ST043,Annual Leave,2027-01-25,2027-01-27,Approved
+L011,ST011,Annual Leave,2027-01-30,2027-01-31,Approved
+L012,ST034,Annual Leave,2027-01-30,2027-01-31,Approved
+L013,ST019,Medical Leave,2027-01-31,2027-01-31,Pending
