@@ -1,9 +1,10 @@
 """
 generator.py: HOW a roster is built. This is the main file to explain.
 
-Skeleton only. Requirements: R05 (weekly), R06 (monthly), R07 (rotation per role),
+Work in progress. Requirements: R05 (weekly), R06 (monthly), R07 (rotation per role),
 R21 (hours limit, via constraints.py), R22 (time limit).
 Tool: Google OR-Tools CP-SAT (as in the report).
+Done: roster_days()
 """
 from datetime import timedelta
 
@@ -19,12 +20,20 @@ def roster_days(start_date, rotation_length):
 
     Tests: T3-08, T3-11, T3-18, T3-19, T3-21 to T3-23, T3-25, T3-56, T3-59
     """
-    # Step 1: no start date        -> stop: "Please choose a start date"            (T3-11, T3-21)
-    # Step 2: role has no rotation -> stop: "Set a rotation length for this role"   (T3-59)
-    # Step 3: Weekly -> 7 days, Monthly -> 28 days, each role uses its OWN setting   (T3-22, T3-23, T3-25)
-    # Step 4: days = [start, start+1, ...]; dates may cross a month or year,
-    #         and the start can be any weekday                                       (T3-08, T3-18, T3-19, T3-56)
-    raise NotImplementedError
+    # Step 1: no start date -> stop with a clear message                      (T3-11, T3-21)
+    if start_date is None:
+        raise ValueError("Please choose a start date.")
+
+    # Step 2: role has no rotation set -> stop with a clear message          (T3-59)
+    if rotation_length not in ROTATION_DAYS:
+        raise ValueError("Set a rotation length (Weekly or Monthly) for this role first.")
+
+    # Step 3: Weekly -> 7 days, Monthly -> 28 days                           (T3-22, T3-23, T3-25)
+    number_of_days = ROTATION_DAYS[rotation_length]
+
+    # Step 4: build the dates. timedelta handles month/year changes for us,
+    #         and the start can be any weekday                               (T3-08, T3-18, T3-19, T3-56)
+    return [start_date + timedelta(days=i) for i in range(number_of_days)]
 
 
 # =============================================================== quick check before solving
