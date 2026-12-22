@@ -1,27 +1,34 @@
 """
 constraints.py: the HARD RULES, one function each.
 
-Skeleton only. The solver (OR-Tools CP-SAT) must obey every rule here.
+Work in progress. The solver (OR-Tools CP-SAT) must obey every rule here.
 x[(s, d, sh)] = 1 means staff s works shift sh on day d, otherwise 0.
+Done: one_shift_per_day, coverage, approved_leave
 """
 
 
 def one_shift_per_day(model, x, inp):
     """No double booking: at most 1 shift per person per day.         (T3-03, T3-13)"""
-    # for each staff s and day d:  sum of x[s, d, every shift] <= 1
-    raise NotImplementedError
+    for s in inp.staff:
+        for d in inp.days:
+            # Pagi + Petang + Malam for this person on this day must be 0 or 1
+            model.Add(sum(x[(s, d, sh)] for sh in inp.shifts) <= 1)
 
 
 def coverage(model, x, inp):
     """Every shift has enough staff, e.g. 2 per shift.                 (T3-01, T3-02, T3-04, T3-16)"""
-    # for each day d and shift sh:  sum of x[every staff, d, sh] >= inp.coverage
-    raise NotImplementedError
+    for d in inp.days:
+        for sh in inp.shifts:
+            # number of people on this shift on this day must be at least the coverage
+            model.Add(sum(x[(s, d, sh)] for s in inp.staff) >= inp.coverage)
 
 
 def approved_leave(model, x, inp):
     """Nobody works on a day they have approved leave.                (T3-04, T3-09, T3-16)"""
-    # for each (s, d) in inp.leave:  x[s, d, every shift] = 0
-    raise NotImplementedError
+    for (s, d) in inp.leave:
+        if s in inp.staff and d in inp.days:      # ignore leave outside this roster
+            for sh in inp.shifts:
+                model.Add(x[(s, d, sh)] == 0)     # every shift that day is switched OFF
 
 
 def weekly_hours(model, x, inp):
@@ -54,5 +61,6 @@ def no_pagi_after_malam(model, x, inp):
     raise NotImplementedError
 
 
-ALL_HARD_RULES = [one_shift_per_day, coverage, approved_leave, weekly_hours,
-                  rest_day_hk, rest_day_km, no_pagi_after_malam]
+# The rules the engine uses. Add each rule here once it is coded.
+# TODO: weekly_hours, rest_day_hk, rest_day_km, no_pagi_after_malam (Step 5)
+ALL_HARD_RULES = [one_shift_per_day, coverage, approved_leave]

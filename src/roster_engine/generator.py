@@ -4,9 +4,12 @@ generator.py: HOW a roster is built. This is the main file to explain.
 Work in progress. Requirements: R05 (weekly), R06 (monthly), R07 (rotation per role),
 R21 (hours limit, via constraints.py), R22 (time limit).
 Tool: Google OR-Tools CP-SAT (as in the report).
-Done: roster_days(), quick_feasibility_check()
+Done: roster_days(), quick_feasibility_check(), generate_roster() (first version)
 """
+import time
 from datetime import timedelta
+
+from ortools.sat.python import cp_model
 
 from .constraints import ALL_HARD_RULES
 from .inputs import RosterInput, RosterResult
@@ -81,24 +84,41 @@ def generate_roster(inp: RosterInput) -> RosterResult:
 
     Tests: T3-01 to T3-06, T3-12 to T3-16, T3-40 to T3-43, T3-49 to T3-55, T3-60 to T3-61, T3-63 to T3-65
     """
-    # Step 1: quick_feasibility_check(inp); if it fails, return ok=False + message
+    # Step 1: quick check first; if it is clearly impossible, stop with the reason
+    problem = quick_feasibility_check(inp)
+    if problem:
+        return RosterResult(ok=False, assignments=[], solve_time_s=0.0, message=problem)
 
-    # Step 2: create the model and the yes/no variables
-    #         x[(s, d, sh)] = 1 if staff s works shift sh on day d
+    # Step 2: create the model and one yes/no switch per (staff, day, shift)
+    model = cp_model.CpModel()
+    x = {}
+    for s in inp.staff:
+        for d in inp.days:
+            for sh in inp.shifts:
+                x[(s, d, sh)] = model.NewBoolVar(f"{s}_{d}_{sh}")
 
     # Step 3: add every hard rule from constraints.py
-    #         for rule in ALL_HARD_RULES: rule(model, x, inp)
+    for rule in ALL_HARD_RULES:
+        rule(model, x, inp)
 
-    # Step 4: solver settings
-    #         time limit = inp.time_limit_s (90 s)       (T3-49, T3-50, T3-55)
-    #         random seed = inp.seed                      (T3-52: same seed -> same roster)
+    # Step 4: solver settings: stop after 90 s, use the seed       (T3-49, T3-50, T3-52, T3-55)
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = inp.time_limit_s
+    solver.parameters.random_seed = inp.seed
 
     # Step 5: solve and time it
+    started = time.perf_counter()
+    status = solver.Solve(model)
+    solve_time = round(time.perf_counter() - started, 2)
 
-    # Step 6: no solution / time ran out
-    #         -> return ok=False, NO roster, message naming the blocking rule   (T3-55)
+    # Step 6: no solution -> return NO roster and say why                    (T3-55)
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        if status == cp_model.INFEASIBLE:
+            reason = "No roster can satisfy all the hard rules with these staff and settings."
+        else:
+            reason = f"No roster found within the {inp.time_limit_s} s time limit."
+        return RosterResult(ok=False, assignments=[], solve_time_s=solve_time, message=reason)
 
-    # Step 7: solution found
-    #         -> read every x = 1 into (staff, day, shift)
-    #         -> return ok=True, assignments, solve_time_s                       (T3-49, T3-65)
-    raise NotImplementedError
+    # Step 7: solution found -> read every switch that is ON (= 1)          (T3-49, T3-65)
+    assignments = [(s, d, sh) for (s, d, sh), var in x.items() if solver.Value(var) == 1]
+    return RosterResult(ok=True, assignments=assignments, solve_time_s=solve_time)
