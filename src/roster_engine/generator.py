@@ -105,6 +105,7 @@ def generate_roster(inp: RosterInput) -> RosterResult:
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = inp.time_limit_s
     solver.parameters.random_seed = inp.seed
+    solver.parameters.num_workers = 1    
 
     # Step 5: solve and time it
     started = time.perf_counter()
