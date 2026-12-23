@@ -1,0 +1,5 @@
+dept_id,role,shift_id,demand_driver,units_per_staff,fixed_min_staff,min_senior
+D002,nurse,ALL,icu_occupied_beds,1,,
+D002,doctor,ALL,fixed,,1,
+D001,nurse,ALL,fixed,,3,
+D001,doctor,ALL,fixed,,1,
