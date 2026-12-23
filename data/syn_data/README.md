@@ -2,27 +2,27 @@
 
 Synthetic dataset for an AI-assisted rostering system (CP-SAT optimiser plus demand forecasting) covering **one MOH-type hospital**, limited to the **Emergency and Trauma Department (ED)** and the **Intensive Care Unit (ICU)**, and to **doctors and nurses**.
 
-Real hospital rostering data is not available to the team, so rows are generated. This follows the hybrid dataset strategy chosen at the mid-semester pitch: published Malaysian data calibrates the generator, and workforce rules come from MOH policy and news reports.
+Real hospital rostering data is not available to the team, so the dataset is synthetic. It follows the hybrid approach proposed at the mid-semester pitch: published Malaysian data informs the generator, while workforce rules draw from MOH policies and news reports.
 
 The dataset is produced by `generate_dataset.py` (seeded, reproducible) and checked by `validate_dataset.py`. Both are in the package with `scenario_config.json`.
 
-**The CSV files contain data columns only.** There are no source, status or note columns, so every file can be loaded directly with no cleaning. Where each value comes from is documented here (section 6) and in the report section.
+**The CSV files contain data only, not provenance.** They have no source, status or notes columns, which means they can be loaded directly without extra cleaning. The value of each field and where it came from are documented in section 6 and in the report.
 
 ---
 
 ## 0. Rule: no unsourced facts
 
-A number that describes the real world is only written into the dataset if it has a source. Otherwise it is left empty. Every value in the dataset has one of five statuses, listed per field in section 6.
+A real-world number should enter the dataset only when we have a source for it. Anything we cannot justify is left empty. Section 6 labels every field with one of five statuses.
 
 | Status | Meaning |
 |---|---|
-| `sourced` | Taken directly from a cited source (section 1) |
-| `derived` | Calculated from sourced values; the calculation is shown |
-| `design_choice` | A scoping or modelling decision of this project, not a claim about hospitals (traced to the project pitch or team findings) |
-| `scenario` | An experiment parameter from `scenario_config.json` that is varied and reported (staff counts, coverage levels, leave density, penalty weights). It makes no claim about any real hospital, and any result must be reported as a scenario |
-| `to_be_sourced` | No source found yet. **Left empty.** A hard rule in this state is **not enforced** by the validator or the solver |
+| `sourced` | Taken directly from one of the cited sources in section 1 |
+| `derived` | Calculated from sourced values, with the calculation stated |
+| `design_choice` | A modelling or scope decision made for this project, rather than a statement about real hospitals |
+| `scenario` | A test parameter from `scenario_config.json` that can be varied and reported (for example, staffing counts or leave density). Results using it are scenario results, not claims about real hospitals |
+| `to_be_sourced` | No source has been found yet, so the value is left empty. A hard rule with this status is not enforced by the validator or the solver |
 
-Synthetic identifiers (staff IDs, dates, row instances) are generated labels, not claims.
+Synthetic identifiers such as staff IDs, dates and row labels are generated for the experiment. They are not observations from a hospital.
 
 ---
 
@@ -79,6 +79,7 @@ hospital_scheduling_dataset.zip
     │   ├── staffing_requirements.csv
     │   └── calibration_targets.csv
     └── 04_evaluation/
+    └── 04_evaluation/
         ├── historical_schedules.csv
         └── disruption_events.csv
 ```
@@ -104,25 +105,25 @@ python generate_dataset.py --out ./hospital_scheduling
 python validate_dataset.py ./hospital_scheduling --solve --report validation_report.txt
 ```
 
-The generator is seeded (`seed` in `scenario_config.json`), and regenerating from the package gives byte-identical files. The horizon is four weeks from Monday 4 January 2027, with 50 staff (Proj, SG-02).
+The generator uses a fixed seed (`seed` in `scenario_config.json`), so running it again from the package produces byte-identical files. The planning horizon is four weeks, beginning Monday 4 January 2027, with 50 staff (Proj, SG-02).
 
 **What the validator checks**
 
 | Check | What it covers |
 |---|---|
-| Schema | Every file exists, exact column names (so a provenance column added by mistake is an error), no stray whitespace in headers |
-| Keys | Primary keys unique; every foreign key resolves (staff, department, shift IDs across files) |
-| Values | Dates and weekdays, shift durations and the 24-hour grid, derived fields (`ed_total` = `ed_green` / 0.352), roles limited to doctor and nurse |
-| Sourced values | Pinned to their source: shift times, 42-hour week, 6 night shifts a month, ICU 1:1 nurse ratio, ICU bed share, 24-hour operation. A change is an error. Hard rules with an empty value are reported as NOT ENFORCED |
-| Coverage | Enough staff free on every shift, and enough weekly hours per department and role |
-| Baseline | Violation flags in `historical_schedules.csv` are recomputed and compared to those stored |
-| Feasibility | `--solve`: OR-Tools CP-SAT proves a roster exists under the enforced hard rules |
+| Schema | Every file is present, each header has the exact expected name, and no extra provenance column or stray whitespace has slipped in |
+| Keys | Primary keys are unique and all foreign keys point to a matching record |
+| Values | Dates, weekdays, shift lengths, the 24-hour grid and derived fields such as `ed_total` = `ed_green` / 0.352 are consistent; only doctor and nurse roles are allowed |
+| Sourced values | Critical values are checked against their sources: shift times, the 42-hour week, six night shifts a month, the 1:1 ICU nurse ratio, ICU bed share and 24-hour operation. A change is an error. Hard rules with no value are reported as NOT ENFORCED |
+| Coverage | Each shift has enough available staff, and weekly hours remain plausible for each department and role |
+| Baseline | Violation flags in `historical_schedules.csv` are recomputed and checked against the stored values |
+| Feasibility | With `--solve`, OR-Tools CP-SAT tries to prove that a roster exists under the enforced hard rules |
 
-Because the files carry no status columns, the validator cannot check provenance labels. It checks the values themselves against the pinned sources, and this README is the record of provenance.
+The CSV files do not carry status columns, so the validator cannot verify provenance labels. Instead, it checks the values against the pinned sources; this README records the reasoning behind those values.
 
 **Result on the shipped dataset:** 0 errors, 2 warnings. CP-SAT returned OPTIMAL in 0.19 seconds (4,081 variables). 764 baseline assignments, 107 flagged (14%): missed leave, unavailable, double booking, weekly hours exceeded and skill mismatch.
 
-**Fault-injection tests.** The dataset was deliberately broken 15 ways. 14 were flagged as errors and 1 as a warning, as intended. The errors included a provenance column added to a file, duplicate department IDs, header whitespace, 8-hour shifts, a 48-hour week, a changed night-shift threshold, a changed ICU ratio, an out-of-scope role, tampered violation flags, an inconsistent `ed_total`, a soft rule with no weight, and staff cuts or leave that made coverage fail (CP-SAT also returned INFEASIBLE for the staff cuts). The warning was an invented dengue index, which the validator cannot tell from a real one.
+**Fault-injection tests.** We deliberately introduced 15 types of problems to see whether the checks would catch them. The validator found 14 as errors and 1 as a warning. Examples include an extra provenance column, duplicate department IDs, header whitespace, altered shift lengths or weekly hours, changed night and ICU thresholds, an out-of-scope role, inconsistent violation flags or demand totals, missing rule weights, and staffing or leave changes that break coverage. The staff cuts correctly made CP-SAT return INFEASIBLE. The warning concerned an invented dengue index, which the validator cannot distinguish from a plausible real value.
 
 ---
 
@@ -154,60 +155,58 @@ Context only, not used to generate values: 149 MOH hospitals and 45,964 beds, 11
 
 ## 5. File reference
 
-For each file: what it contains and why it is included. The status of each field is in section 6.
+This section explains what each file contains and why it is useful. Field statuses are listed in section 6.
 
-### 5.1 `01_hospital_reference/hospital.csv` (1 row)
+### 5.1 `01_hospital_reference/hospital.csv`
 
-One row, so the model stays hospital-agnostic.
-
-- **Why:** the system must be configurable for different hospital settings (Proj, non-functional requirements).
+- **Purpose:** gives the model a configurable place to describe a hospital (Proj, non-functional requirements).
 - **Source:** Proj; GHOP-2025 (the ICU-bed rule applies to Type 1 and 2 hospitals).
 
 `total_acute_beds` is empty (no source yet).
 
-### 5.2 `01_hospital_reference/departments.csv` (2 rows)
+### 5.2 `01_hospital_reference/departments.csv`
 
-- **Why:** defines scope and 24-hour coverage (Proj scope).
+- **Purpose:** defines the two departments and their 24-hour coverage (Proj scope).
 - **Source:** GHOP-2025 5.4.2 (emergency services on a 24-hour basis) and 5.4.5 (ICU nurse ratio applies during all shifts; ICU beds at least 3% to 5% of acute beds in Type 1 and 2 hospitals).
 
 ICU beds can be derived as share x `total_acute_beds` once the latter is set. `beds` is empty for both units.
 
-### 5.3 `01_hospital_reference/shifts.csv` (3 rows)
+### 5.3 `01_hospital_reference/shifts.csv`
 
-- **Why:** the forecast must output a numeric demand per shift (Proj, SG-05).
+- **Purpose:** gives the forecast a numeric demand period for each shift (Proj, SG-05).
 - **Source:** FMT-2024 (nurse shifts 7am to 2pm, 2pm to 9pm, 9pm to 7am); Bernama-2025 (nurses officially work seven hours per shift).
 
 **Doctors use the nurse grid as a scenario**, because no doctor shift pattern was found. In November 2024, hospitals were reported to be considering 7am to 3pm, 3pm to 10pm and 10pm to 7am for a planned 45-hour week (FMT-2024). Nurses were later exempted (Bernama-2025), so confirm the pattern still in use with your supervisor or a hospital contact.
 
-### 5.4 `01_hospital_reference/staff.csv` (50 rows)
+### 5.4 `01_hospital_reference/staff.csv`
 
-- **Why:** doctors and nurses have different requirements (Proj scope); roles drive access control (Proj, SG-01).
+- **Purpose:** distinguishes doctors and nurses, who have different requirements, and supports role-based access control (Proj, SG-01).
 - **Source:** GHOP-2025 3.1 (departments led by specialists or medical officers; Assistant Medical Officers and Healthcare Assistants are separate cadres, out of scope here).
 
 The shipped scenario has 6 ED doctors, 15 ED nurses, 6 ICU doctors and 23 ICU nurses.
 
-### 5.5 `02_workforce_constraints/staff_skills.csv` (50 rows)
+### 5.5 `02_workforce_constraints/staff_skills.csv`
 
-- **Why:** skill-mix hard constraint and cross-ward reassignment (Proj).
+- **Purpose:** supports skill-mix restrictions and controlled cross-ward reassignment (Proj).
 - **Source:** GHOP-2025 5.4.2 (triage by trained personnel) and 5.4.5 (ICU patients are cared for by the intensive care team).
 
 ICU staff carry the `Intensive Care` skill. ED-only staff cannot cover ICU (derived from GHOP-2025 5.4.5). Skill levels and certificate expiry were dropped because no source exists.
 
-### 5.6 `02_workforce_constraints/staff_availability.csv` (250 rows)
+### 5.6 `02_workforce_constraints/staff_availability.csv`
 
-Holds exceptions only. Any staff, date and shift not listed is Available with Neutral preference.
+This file records exceptions only. Any staff-date-shift combination not listed is treated as available with a neutral preference.
 
-- **Why:** staff availability management and soft preferences with weights (Proj, SG-03).
+- **Purpose:** lets the model manage availability and weighted staff preferences (Proj, SG-03).
 
-### 5.7 `02_workforce_constraints/leave_requests.csv` (13 rows)
+### 5.7 `02_workforce_constraints/leave_requests.csv`
 
-- **Why:** approved leave arrives from an external system and is a hard constraint; pending and rejected leave is not enforced (Proj, team meeting finding).
+- **Purpose:** represents approved leave that arrives from an external system and must be respected. Pending and rejected leave are not enforced (Proj, team meeting finding).
 
-### 5.8 `02_workforce_constraints/scheduling_rules.csv` (15 rows)
+### 5.8 `02_workforce_constraints/scheduling_rules.csv`
 
-Hard and soft rules, configurable per role. Every rule has a `rule_id` so each CP-SAT constraint can carry an assumption literal and an infeasible solve can report which rule broke (Proj, SG-02).
+This file contains both hard and soft rules, with separate settings for each role. Every rule has a `rule_id`, allowing CP-SAT to report which rule prevents a feasible schedule (Proj, SG-02).
 
-- **Why:** per-role configurable rules (Proj, non-functional); fairness and minimal-change re-optimisation (Proj, SG-03 and objective 3).
+- **Purpose:** keeps rules configurable by role while supporting fairness and minimal-change re-optimisation (Proj, SG-03 and objective 3).
 - **Source:** Proj; Bernama-2025; SAGE-2024; GHOP-2025; Soto et al. (2013); Google OR-Tools employee scheduling guide.
 
 Notes:
@@ -216,7 +215,7 @@ Notes:
 - **R012:** SAGE-2024 reports that nurses doing more than six night shifts a month were 2.6 times more predisposed to burnout. It is an evidence threshold, so it is a soft rule and not a legal limit.
 - **Penalty weights** (5, 5, 8, 10) are scenario values.
 
-### 5.9 `03_operational_demand/calendar_factors.csv` (28 rows)
+### 5.9 `03_operational_demand/calendar_factors.csv`
 
 Regressors known for future dates, for the forecasting model.
 
@@ -225,14 +224,16 @@ Regressors known for future dates, for the forecasting model.
 
 `is_public_holiday` is empty (import the official Malaysian calendar). `dengue_index` is empty; it is to be derived from MOH weekly dengue counts (Dengue-TS), using a lagged value because it is not known in advance.
 
-### 5.10 `03_operational_demand/patient_demand.csv` (28 rows)
+Note: currently store as csv, plan to use API to pull afterwards (TBC)
+
+### 5.10 `03_operational_demand/patient_demand.csv`
 
 - **Why:** input for ARIMA, SARIMA or Prophet, scored by MAE against a last-week baseline (Proj, SG-05; Fattouh et al., 2026).
 
 - **Current content:** ICU occupied beds per day (scenario, 4). **There are no ED rows**, because the sources give only anchor values, not a daily series. The anchors are in `calibration_targets.csv`. A weekday shape for Monday to Friday is not in any source, so the ED series is an open item (section 8).
 - **Derived field:** `ed_total` = `ed_green` / 0.352 (HTAR-ED), checked by the validator whenever ED rows exist.
 
-### 5.11 `03_operational_demand/staffing_requirements.csv` (4 rows)
+### 5.11 `03_operational_demand/staffing_requirements.csv`
 
 Ratios and floors used to turn demand into required headcount. The derived requirement is computed at validation and solve time, not stored.
 
@@ -241,11 +242,11 @@ Ratios and floors used to turn demand into required headcount. The derived requi
 
 ED nurses (3 per shift), ED doctors (1) and ICU doctors (1) have no source, so they are scenario values. Replace them when MOH norms are found.
 
-### 5.12 `03_operational_demand/calibration_targets.csv` (30 rows)
+### 5.12 `03_operational_demand/calibration_targets.csv`
 
 Every sourced demand number from section 4: quantity, value and unit. Sources are in section 4.
 
-### 5.13 `04_evaluation/historical_schedules.csv` (764 rows)
+### 5.13 `04_evaluation/historical_schedules.csv` 
 
 A manual-style baseline roster for the four weeks, generated by a naive planner that favours some staff and occasionally writes an ED colleague onto the ICU roster.
 
@@ -254,7 +255,7 @@ A manual-style baseline roster for the four weeks, generated by a naive planner 
 
 Violation types: `missed_leave`, `unavailable`, `double_booking`, `weekly_hours_exceeded`, `skill_mismatch`. Flags are not typed by hand: the validator recomputes them from the rules and compares. The `source` column marks the roster's origin, so rosters from the manual baseline and from the optimiser can be combined.
 
-### 5.14 `04_evaluation/disruption_events.csv` (4 rows)
+### 5.14 `04_evaluation/disruption_events.csv`
 
 Scripted events for testing fast, low-change re-optimisation.
 
@@ -278,7 +279,6 @@ This section replaces the status and source columns that are deliberately not st
 | `shifts.csv` | `duration_hours`, `crosses_midnight` | derived | from the times |
 | `shifts.csv` | doctors on the same grid (`applies_to_role`) | scenario | no doctor pattern found |
 | `staff.csv` | `role`, `home_dept`, `employment_type` | design_choice | Proj scope; full-time only |
-| `staff.csv` | number of rows (50: 6, 15, 6, 23) | scenario | total follows Proj SG-02 |
 | `staff_skills.csv` | `skill_name` | sourced | GHOP-2025 5.4.2, 5.4.5 |
 | `staff_availability.csv` | all rows and weights | scenario | schema is a design_choice (Proj) |
 | `leave_requests.csv` | all rows | scenario | schema is a design_choice (Proj, meeting finding) |
