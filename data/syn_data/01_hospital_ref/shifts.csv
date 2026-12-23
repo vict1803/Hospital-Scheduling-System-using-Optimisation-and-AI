@@ -1,4 +1,4 @@
-shift_id,shift_name,start_time,end_time,duration_hours,crosses_midnight
-S001,Morning,07:00,15:00,8,No
-S002,Evening,15:00,23:00,8,No
-S003,Night,23:00,07:00,8,Yes
+shift_id,shift_name,start_time,end_time,duration_hours,crosses_midnight,applies_to_role
+S001,Morning,07:00,14:00,7,No,nurse;doctor
+S002,Evening,14:00,21:00,7,No,nurse;doctor
+S003,Night,21:00,07:00,10,Yes,nurse;doctor
