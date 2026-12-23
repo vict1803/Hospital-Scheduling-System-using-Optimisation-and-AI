@@ -79,7 +79,6 @@ hospital_scheduling_dataset.zip
     │   ├── staffing_requirements.csv
     │   └── calibration_targets.csv
     └── 04_evaluation/
-    └── 04_evaluation/
         ├── historical_schedules.csv
         └── disruption_events.csv
 ```
@@ -210,65 +209,65 @@ This file contains both hard and soft rules, with separate settings for each rol
 - **Source:** Proj; Bernama-2025; SAGE-2024; GHOP-2025; Soto et al. (2013); Google OR-Tools employee scheduling guide.
 
 Notes:
-- **R001 and R002:** on 11 July 2025 the Public Service Department exempted nurses, community nurses, ED medical officers, assistant medical officers and healthcare assistants from the 45-hour shift week, which Bernama describes as a reduction from 45 to 42 hours. 42 is the stipulated weekly shift hours, not necessarily a legal maximum including overtime, and using it as a hard cap is a design choice. A later extension was reported (CodeBlue), so confirm what applies in 2026.
-- **R003 to R006 have an empty value and are not enforced.** Until a value is sourced or supplied as a labelled scenario, the solver can produce back-to-back shifts, and ICU doctors have **no weekly cap**, so a roster can overwork them. The validator warns about this on every run.
-- **R012:** SAGE-2024 reports that nurses doing more than six night shifts a month were 2.6 times more predisposed to burnout. It is an evidence threshold, so it is a soft rule and not a legal limit.
+- **R001 and R002:** on 11 July 2025, the Public Service Department exempted nurses, community nurses, ED medical officers, assistant medical officers and healthcare assistants from the 45-hour shift week. Bernama describes this as a change from 45 to 42 weekly shift hours. This 42-hour limit is not necessarily a legal maximum including overtime, so treating it as a hard cap is a design choice. A later extension was reported in CodeBlue, so the rule for 2026 should be confirmed.
+- **R003 to R006:** these rules have no values and are not enforced. Until we source a limit or add a clearly labelled scenario value, the solver may schedule back-to-back shifts. ICU doctors may also exceed a healthy weekly workload. The validator warns about this on every run.
+- **R012:** SAGE-2024 found that nurses working more than six night shifts a month were 2.6 times more prone to burnout. This evidence threshold informs a soft preference, not a legal limit.
 - **Penalty weights** (5, 5, 8, 10) are scenario values.
 
 ### 5.9 `03_operational_demand/calendar_factors.csv`
 
 Regressors known for future dates, for the forecasting model.
 
-- **Why:** captures the seasonal and holiday effects named in the objectives (Proj).
+- **Purpose:** captures the seasonal and holiday effects identified in the project objectives (Proj).
 - **Source:** STAR (weekend effect); Dengue-news and Dengue-TS (dengue trend).
 
 `is_public_holiday` is empty (import the official Malaysian calendar). `dengue_index` is empty; it is to be derived from MOH weekly dengue counts (Dengue-TS), using a lagged value because it is not known in advance.
 
-Note: currently store as csv, plan to use API to pull afterwards (TBC)
+**Future integration:** for now, the values are stored in CSV files. A later version could retrieve them through an API, where applicable.
 
 ### 5.10 `03_operational_demand/patient_demand.csv`
 
-- **Why:** input for ARIMA, SARIMA or Prophet, scored by MAE against a last-week baseline (Proj, SG-05; Fattouh et al., 2026).
+- **Purpose:** provides the time series used by ARIMA, SARIMA or Prophet, evaluated against a last-week baseline (Proj, SG-05; Fattouh et al., 2026).
 
-- **Current content:** ICU occupied beds per day (scenario, 4). **There are no ED rows**, because the sources give only anchor values, not a daily series. The anchors are in `calibration_targets.csv`. A weekday shape for Monday to Friday is not in any source, so the ED series is an open item (section 8).
+- **Current content:** the file contains a scenario value for ICU occupied beds per day (4). It has no ED rows because the available sources provide anchor values rather than a daily series; those anchors are in `calibration_targets.csv`. We have not found enough evidence for a Monday-to-Friday ED pattern, so the ED series remains an open item (section 8).
 - **Derived field:** `ed_total` = `ed_green` / 0.352 (HTAR-ED), checked by the validator whenever ED rows exist.
 
 ### 5.11 `03_operational_demand/staffing_requirements.csv`
 
-Ratios and floors used to turn demand into required headcount. The derived requirement is computed at validation and solve time, not stored.
+This file contains ratios and minimum staffing levels used to translate demand into a headcount. The final requirement is calculated during validation and solving rather than stored.
 
-- **Why:** staffing must match predicted demand (Proj, SG-05).
+- **Purpose:** helps turn predicted demand into an appropriate staffing level (Proj, SG-05).
 - **Source:** the ICU nurse ratio of 1:1 is the MOH "ideal nursing norm according to the level of Intensive Care" (GHOP-2025 5.4.5). A former MOH director of nursing describes ICU practice as 1:1 or 1:2 (CB-2022).
 
 ED nurses (3 per shift), ED doctors (1) and ICU doctors (1) have no source, so they are scenario values. Replace them when MOH norms are found.
 
 ### 5.12 `03_operational_demand/calibration_targets.csv`
 
-Every sourced demand number from section 4: quantity, value and unit. Sources are in section 4.
+The sourced demand numbers are stored in `calibration_targets.csv` with a quantity, value and unit. Section 4 explains their sources and the figures themselves.
 
 ### 5.13 `04_evaluation/historical_schedules.csv` 
 
-A manual-style baseline roster for the four weeks, generated by a naive planner that favours some staff and occasionally writes an ED colleague onto the ICU roster.
+A manual-style baseline roster for the four-week period. A simple planner generated it, with a tendency to favour certain staff and occasionally place an ED colleague on the ICU roster.
 
-- **Why:** comparison baseline for double-bookings, missed leave, legal-hour violations and uneven workload (Proj, PS1; SG-02 and SG-03).
+- **Purpose:** provides a comparison point for double bookings, missed leave, hour violations and uneven workloads (Proj, PS1; SG-02 and SG-03).
 - **Source:** Proj. It is generated, not real, and must be described that way in the report.
 
 Violation types: `missed_leave`, `unavailable`, `double_booking`, `weekly_hours_exceeded`, `skill_mismatch`. Flags are not typed by hand: the validator recomputes them from the rules and compares. The `source` column marks the roster's origin, so rosters from the manual baseline and from the optimiser can be combined.
 
 ### 5.14 `04_evaluation/disruption_events.csv`
 
-Scripted events for testing fast, low-change re-optimisation.
+Scripted events for testing whether the system can reoptimise quickly with as few roster changes as possible.
 
-- **Why:** adapting to disruptions with minimal roster changes (Proj, objective 3; SG-02).
+- **Purpose:** shows how the system adapts to disruptions while keeping roster changes as small as possible (Proj, objective 3; SG-02).
 - **Source:** Proj; Dengue-news; GHOP-2025 5.4.2 and EMTS-2023 (mass casualty incident protocols).
 
 ---
 
 ## 6. Provenance by field
 
-This section replaces the status and source columns that are deliberately not stored in the CSVs.
+Because the CSVs intentionally omit status and source columns, this table records that information alongside each field.
 
-| File | Field or rows | Status | Source |
+| File | Field or content | Status | Source |
 |---|---|---|---|
 | `hospital.csv` | `hospital_type`, `hospital_category` | design_choice | Proj; GHOP-2025 (scope of the ICU-bed rule) |
 | `hospital.csv` | `total_acute_beds` | to_be_sourced (empty) | none yet |
