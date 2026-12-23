@@ -1,13 +1,51 @@
-staff_id,department_id,skill_name,skill_level,certification_valid,certification_expiry
-ST001,D001,Emergency Medicine,Advanced,Yes,2027-12-31
-ST002,D001,Emergency Medicine,Advanced,Yes,2027-10-31
-ST003,D001,Emergency Nursing,Advanced,Yes,2028-06-30
-ST004,D001,Emergency Nursing,Intermediate,Yes,2028-03-31
-ST005,D001,Emergency Nursing,Advanced,Yes,2027-09-30
-ST006,D001,Emergency Medical Assistance,Advanced,Yes,2028-05-31
-ST007,D002,Critical Care Medicine,Expert,Yes,2028-03-31
-ST008,D002,Critical Care Medicine,Advanced,Yes,2027-11-30
-ST009,D002,Critical Care Nursing,Advanced,Yes,2028-06-30
-ST010,D002,Critical Care Nursing,Intermediate,Yes,2027-12-31
-ST011,D002,Critical Care Nursing,Advanced,Yes,2028-04-30
-ST012,D002,Critical Care Nursing,Intermediate,Yes,2028-05-31
+staff_id,department_id,skill_name
+ST001,D001,Triage Trained
+ST002,D001,Triage Trained
+ST003,D001,Triage Trained
+ST004,D001,Triage Trained
+ST005,D001,Triage Trained
+ST006,D001,Triage Trained
+ST007,D001,Triage Trained
+ST008,D001,Triage Trained
+ST009,D001,Triage Trained
+ST010,D001,Triage Trained
+ST011,D001,Triage Trained
+ST012,D001,Triage Trained
+ST013,D001,Triage Trained
+ST014,D001,Triage Trained
+ST015,D001,Triage Trained
+ST016,D001,Triage Trained
+ST017,D001,Triage Trained
+ST018,D001,Triage Trained
+ST019,D001,Triage Trained
+ST020,D001,Triage Trained
+ST021,D001,Triage Trained
+ST022,D002,Intensive Care
+ST023,D002,Intensive Care
+ST024,D002,Intensive Care
+ST025,D002,Intensive Care
+ST026,D002,Intensive Care
+ST027,D002,Intensive Care
+ST028,D002,Intensive Care
+ST029,D002,Intensive Care
+ST030,D002,Intensive Care
+ST031,D002,Intensive Care
+ST032,D002,Intensive Care
+ST033,D002,Intensive Care
+ST034,D002,Intensive Care
+ST035,D002,Intensive Care
+ST036,D002,Intensive Care
+ST037,D002,Intensive Care
+ST038,D002,Intensive Care
+ST039,D002,Intensive Care
+ST040,D002,Intensive Care
+ST041,D002,Intensive Care
+ST042,D002,Intensive Care
+ST043,D002,Intensive Care
+ST044,D002,Intensive Care
+ST045,D002,Intensive Care
+ST046,D002,Intensive Care
+ST047,D002,Intensive Care
+ST048,D002,Intensive Care
+ST049,D002,Intensive Care
+ST050,D002,Intensive Care

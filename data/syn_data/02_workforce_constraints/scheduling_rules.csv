@@ -1,16 +1,16 @@
-rule_id,rule_name,department_id,staff_role,rule_type,parameter_value,unit,penalty_weight,value_status,source_ref
-R001,Standard Weekly Hours,ALL,nurse,Hard,42,Hours,0,sourced,Bernama-2025
-R002,Standard Weekly Hours,D001,doctor,Hard,42,Hours,0,sourced,Bernama-2025
-R003,Standard Weekly Hours,D002,doctor,Hard,,Hours,0,to_be_sourced,
-R004,Minimum Rest Between Shifts,ALL,ALL,Hard,,Hours,0,to_be_sourced,
-R005,Maximum Consecutive Working Days,ALL,ALL,Hard,,Days,0,to_be_sourced,
-R006,Maximum Consecutive Night Shifts,ALL,ALL,Hard,,Shifts,0,to_be_sourced,
-R007,No Overlapping Shifts,ALL,ALL,Hard,1,Boolean,0,design_choice,Proj-PS1
-R008,Honour Approved Leave,ALL,ALL,Hard,1,Boolean,0,design_choice,Proj-meeting
-R009,Honour Unavailability,ALL,ALL,Hard,1,Boolean,0,design_choice,Proj-availability
-R010,ICU Skill Requirement,D002,nurse,Hard,1,Qualification:Intensive Care,0,derived,GHOP-2025-5.4.5
-R011,ICU Skill Requirement,D002,doctor,Hard,1,Qualification:Intensive Care,0,derived,GHOP-2025-5.4.5
-R012,Max Night Shifts Per Month,ALL,nurse,Soft,6,Shifts,5,parameter_value=sourced;penalty_weight=scenario,SAGE-2024
-R013,Balance Night Shifts,ALL,ALL,Soft,,Std dev,5,scenario,Proj-SG03
-R014,Weekend Shift Fairness,ALL,ALL,Soft,2,Shifts,8,scenario,Proj-SG03
-R015,Minimise Roster Changes,ALL,ALL,Soft,,Changes,10,scenario,Proj-objective3
+rule_id,rule_name,department_id,staff_role,rule_type,parameter_value,unit,penalty_weight
+R001,Standard Weekly Hours,ALL,nurse,Hard,42,Hours,0
+R002,Standard Weekly Hours,D001,doctor,Hard,42,Hours,0
+R003,Standard Weekly Hours,D002,doctor,Hard,,Hours,0
+R004,Minimum Rest Between Shifts,ALL,ALL,Hard,,Hours,0
+R005,Maximum Consecutive Working Days,ALL,ALL,Hard,,Days,0
+R006,Maximum Consecutive Night Shifts,ALL,ALL,Hard,,Shifts,0
+R007,No Overlapping Shifts,ALL,ALL,Hard,1,Boolean,0
+R008,Honour Approved Leave,ALL,ALL,Hard,1,Boolean,0
+R009,Honour Unavailability,ALL,ALL,Hard,1,Boolean,0
+R010,ICU Skill Requirement,D002,nurse,Hard,1,Qualification:Intensive Care,0
+R011,ICU Skill Requirement,D002,doctor,Hard,1,Qualification:Intensive Care,0
+R012,Max Night Shifts Per Month,ALL,nurse,Soft,6,Shifts,5
+R013,Balance Night Shifts,ALL,ALL,Soft,,Std dev,5
+R014,Weekend Shift Fairness,ALL,ALL,Soft,2,Shifts,8
+R015,Minimise Roster Changes,ALL,ALL,Soft,,Changes,10
