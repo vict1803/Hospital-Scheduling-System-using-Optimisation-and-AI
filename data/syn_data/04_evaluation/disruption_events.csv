@@ -1,0 +1,5 @@
+event_id,event_date,event_type,dept_id,shift_id,staff_ids_affected,demand_multiplier
+E001,2027-01-13,sick_leave,D001,S002,ST011;ST014,
+E002,2027-01-20,emergency_leave,D002,S003,ST046,
+E003,2027-01-25,mass_casualty_incident,D001,S002,,2.0
+E004,2027-01-27,demand_spike_dengue,D001,ALL,,1.5
